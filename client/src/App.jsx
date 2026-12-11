@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import './App.css';
 
 const STATUS_LABELS = { new: 'Новая', in_progress: 'В работе', done: 'Выполнена' };
 
@@ -14,7 +15,7 @@ export default function App() {
       setTasks(await res.json());
       setError('');
     } catch {
-      setError('Не удалось загрузить задачи');
+      setError('Не удалось загрузить задачи. Проверь, что сервер запущен.');
     }
   };
 
@@ -47,57 +48,86 @@ export default function App() {
     load();
   };
 
-  return (
-    <div style={{ maxWidth: 800, margin: '40px auto', fontFamily: 'sans-serif' }}>
-      <h1>Менеджер задач</h1>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+  const count = (status) => tasks.filter((t) => t.status === status).length;
 
-      <form onSubmit={addTask} style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
+  return (
+    <div className="page">
+      <h1>Задачи</h1>
+      {error && <p className="error" role="alert">{error}</p>}
+
+      <form className="add" onSubmit={addTask}>
         <input
+          aria-label="Название"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Название"
-          style={{ flex: 1, padding: 8 }}
         />
         <input
+          aria-label="Описание"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Описание"
-          style={{ flex: 2, padding: 8 }}
         />
-        <button type="submit">Добавить</button>
+        <button type="submit" className="btn-add">Добавить задачу</button>
       </form>
 
-      <table border="1" cellPadding="8" style={{ width: '100%', borderCollapse: 'collapse' }}>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Название</th>
-            <th>Описание</th>
-            <th>Статус</th>
-            <th>Создана</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {tasks.map((t) => (
-            <tr key={t.id}>
-              <td>{t.id}</td>
-              <td>{t.title}</td>
-              <td>{t.description}</td>
-              <td>
-                <select value={t.status} onChange={(e) => changeStatus(t.id, e.target.value)}>
-                  {Object.entries(STATUS_LABELS).map(([v, l]) => (
-                    <option key={v} value={v}>{l}</option>
-                  ))}
-                </select>
-              </td>
-              <td>{new Date(t.created_at).toLocaleString('ru-RU')}</td>
-              <td><button onClick={() => removeTask(t.id)}>Удалить</button></td>
+      <div className="table-wrap">
+        <table className="tasks">
+          <thead>
+            <tr>
+              <th className="col-id">ID</th>
+              <th>Название</th>
+              <th>Описание</th>
+              <th>Статус</th>
+              <th>Создана</th>
+              <th></th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {tasks.length === 0 && (
+              <tr>
+                <td colSpan="6" className="empty">Задач пока нет. Добавь первую в форме выше.</td>
+              </tr>
+            )}
+            {tasks.map((t) => (
+              <tr key={t.id} className={`row row-${t.status}`}>
+                <td className="col-id">{t.id}</td>
+                <td className="title">{t.title}</td>
+                <td className="desc">{t.description}</td>
+                <td>
+                  <select
+                    className={`status status-${t.status}`}
+                    aria-label={`Статус задачи ${t.title}`}
+                    value={t.status}
+                    onChange={(e) => changeStatus(t.id, e.target.value)}
+                  >
+                    {Object.entries(STATUS_LABELS).map(([v, l]) => (
+                      <option key={v} value={v}>{l}</option>
+                    ))}
+                  </select>
+                </td>
+                <td className="date">{new Date(t.created_at).toLocaleString('ru-RU')}</td>
+                <td className="col-act">
+                  <button
+                    className="btn-del"
+                    aria-label={`Удалить задачу ${t.title}`}
+                    onClick={() => removeTask(t.id)}
+                  >
+                    Удалить
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <footer className="statusbar">
+        <span className="c-new">{count('new')} новых</span>
+        <span className="c-progress">{count('in_progress')} в работе</span>
+        <span className="c-done">{count('done')} выполнено</span>
+        <span className="total">Всего: {tasks.length}</span>
+      </footer>
     </div>
   );
 }
