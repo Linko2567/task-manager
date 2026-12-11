@@ -47,3 +47,13 @@ Node.js 18+, PostgreSQL 14+, Python 3.9+, Git.
         python export_tasks.py
 
 Файл `tasks.csv` появится в папке `python`.
+
+## Запуск в Docker
+
+Нужен установленный Docker Desktop.
+
+    docker compose up --build -d
+    docker ps
+
+Сайт откроется на http://localhost:5173, API на http://localhost:3001.
+Остановить: `docker compose down`.
